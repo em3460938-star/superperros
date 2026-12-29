@@ -104,15 +104,12 @@ input,textarea{width:100%;font:inherit;padding:12px;margin-bottom:10px;border-ra
  <div class="dog" id="dog">
  <svg viewBox="0 0 400 220" role="img" aria-label="Ilustración de perro caliente"><g transform="rotate(-8 200 110)"><rect x="40" y="75" width="320" height="110" rx="55" fill="#e89a3c"/><rect x="12" y="65" width="376" height="68" rx="34" fill="#c8372d"/><path d="M45 98q22-35 44 0t44 0t44 0t44 0t44 0t44 0t44 0" fill="none" stroke="#ffc21c" stroke-width="13" stroke-linecap="round"/><rect x="40" y="120" width="320" height="70" rx="35" fill="#f6b455"/></g></svg>
  </div>
- <div class="cta"><a class="b" href="#menu">VER MENÚ</a><a class="b" href="#crea">CREA TU PERRO</a><a class="b o" href="#llegar">CÓMO LLEGAR</a></div>
+ <div class="cta"><a class="b" href="#menu">VER MENÚ</a><a class="b o" href="#llegar">CÓMO LLEGAR</a></div>
  <a class="baja" href="#menu">Desliza, que hay hambre ↓</a>
 </section>
 <div class="cinta" aria-hidden="true"><div>PLANCHA PRENDIDA ★ SALSA SIN MIEDO ★ CÓMELO EN EL BANQUITO ★ PLANCHA PRENDIDA ★ SALSA SIN MIEDO ★ CÓMELO EN EL BANQUITO ★ </div></div>
 <section id="menu"><h2>El menú</h2><div id="cats"></div><div class="grid" id="lista"></div></section>
-<section id="crea"><h2>Crea tu perro caliente</h2><div class="caja">
- <p><label for="base"><b>Elige tu perro</b></label></p><select id="base" style="width:100%;font:inherit;padding:12px;border-radius:12px;margin:8px 0 14px"></select>
- <p><b>Desmarca lo que no quieras</b></p><div id="ings"></div><p><b>Adicionales</b></p><div id="extras"></div>
- <button class="b" type="button" id="crear" style="margin-top:14px"></button></div></section>
+<section id="adicionales"><h2>Adicionales</h2><div class="grid" id="adds"></div></section>
 <section id="pago"><h2>Pago móvil</h2><div class="caja" id="datos"></div><p id="tasa"></p></section>
 <section id="llegar"><h2>Cáenos</h2>
  <p id="dir"></p><p id="ind"></p><div id="mapa"></div><div class="cta" id="rutas"></div>
@@ -135,6 +132,8 @@ input,textarea{width:100%;font:inherit;padding:12px;margin-bottom:10px;border-ra
 <script>
 const $=id=>document.getElementById(id), fmt=n=>new Intl.NumberFormat("es-US",{style:"currency",currency:C.moneda}).format(n);
 const bs=n=>"Bs "+new Intl.NumberFormat("es-VE").format(Math.round(n*C.tasaBs*100)/100);
+const ICONOS={"Perro normal pequeño":["🌭",3.5],"Perro normal grande":["🌭",6],"Perro especial":["🌭🥓🧀",3.8],"Perro super especial":["🌭🥓🧀🥩",3.2],"Tocineta":["🥓",5],"Maíz":["🌽",5],"Queso amarillo":["🧀",5],"Carne":["🥩",5]};
+const icono=n=>{const[e,t]=ICONOS[n]||["🌭",5];return`<span style="font-size:${t}rem" aria-hidden="true">${e}</span>`};
 const img=(s,a)=>`<img src="${s}" alt="${a}" loading="lazy">`;
 let car={};try{car=JSON.parse(localStorage.car||"{}")}catch(e){}
 // un perro personalizado cuesta lo mismo que su base
@@ -150,14 +149,15 @@ $("frase").textContent=C.frase;
 if(C.fotoHero)$("dog").innerHTML=img(C.fotoHero,"Nuestro perro caliente");
 $("dir").textContent=C.direccion;$("ind").textContent=C.indicaciones;$("historia").textContent=C.historia;$("aviso").textContent=C.aviso;
 
-const cats=["Todo",...new Set(C.menu.map(p=>p[0]).filter(c=>c!=="_"))];
+const cats=["Todo",...new Set(C.menu.map(p=>p[0]).filter(c=>c!=="_"&&c!=="Adicionales"))];
 function menu(cat){
  $("cats").innerHTML=cats.map(c=>`<button class="b" aria-pressed="${c===cat}">${c}</button>`).join("");
  [...$("cats").children].forEach((b,i)=>b.onclick=()=>menu(cats[i]));
- $("lista").innerHTML=C.menu.map((p,i)=>{const[c,n,de,ing,pr,f]=p;if(c==="_"||(cat!=="Todo"&&c!==cat))return"";
-  return`<article class="p"><div class="f">${f?img(f,n):c==="Bebidas"?"🥤":c==="Adicionales"?"🧀":"🌭"}</div><div class="t"><h3>${n}</h3><p>${de}</p><small><b>Lleva:</b> ${ing}</small><div class="pr">${pr===null?"<small>Precio por confirmar</small>":`<span>${fmt(pr)}<br><small>${bs(pr)}</small></span><button class="b" data-i="${i}">Pedir</button>`}</div></div></article>`}).join("");
+ const tarjetas=extra=>C.menu.map((p,i)=>{const[c,n,de,ing,pr,f]=p;if(c==="_"||(c==="Adicionales")!==extra||(!extra&&cat!=="Todo"&&c!==cat))return"";
+  return`<article class="p"><div class="f">${f?img(f,n):icono(n)}</div><div class="t"><h3>${n}</h3><p>${de}</p><small><b>Lleva:</b> ${ing}</small><div class="pr">${pr===null?"<small>Precio por confirmar</small>":`<span>${fmt(pr)}<br><small>${bs(pr)}</small></span><button class="b" data-i="${i}">Pedir</button>`}</div></div></article>`}).join("");
+ $("lista").innerHTML=tarjetas(false);$("adds").innerHTML=tarjetas(true);
 }
-$("lista").onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;mover(C.menu[i][1],1);e.target.textContent="¡Va! 🔥";setTimeout(()=>e.target.textContent="Pedir",700)};
+$("lista").onclick=$("adds").onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;mover(C.menu[i][1],1);e.target.textContent="¡Va! 🔥";setTimeout(()=>e.target.textContent="Pedir",700)};
 function total(){return C.menu.reduce((s,p)=>s+(car[p[1]]||0)*p[4],0)}
 function mover(n,v){car[n]=(car[n]||0)+v;if(car[n]<1)delete car[n];try{localStorage.car=JSON.stringify(car)}catch(e){}pintar()}
 function pintar(){
@@ -186,19 +186,6 @@ $("env").onclick=()=>{
  location.href=`https://wa.me/${C.whatsapp}?text=${encodeURIComponent(t)}`;
 };
 
-const bases=C.menu.filter(p=>p[0]==="Perros calientes"&&p[4]!==null);
-const extras=C.menu.filter(p=>p[0]==="Adicionales");
-const casilla=(v,t,on,off)=>`<label style="display:block;padding:9px 0"><input type="checkbox" value="${v}" ${on?"checked":""} ${off?"disabled":""} style="width:22px;height:22px;margin:0 10px 0 0;vertical-align:middle">${t}</label>`;
-$("base").innerHTML=bases.map((p,i)=>`<option value="${i}">${p[1]} (${fmt(p[4])})</option>`).join("");
-$("extras").innerHTML=extras.map(e=>casilla(e[1],e[1]+(e[4]===null?" (precio por confirmar)":" +"+fmt(e[4])),false,e[4]===null)).join("");
-const nombre=()=>{
- const x=[...$("extras").querySelectorAll("input:checked")].map(i=>i.value),sin=[...$("ings").querySelectorAll("input:not(:checked)")].map(i=>i.value.toLowerCase());
- return bases[$("base").value][1]+(x.length?" + "+x.join(", "):"")+(sin.length?` (sin ${sin.join(", ")})`:"");
-};
-const etiqueta=()=>{const x=[...$("extras").querySelectorAll("input:checked")].map(i=>extras.find(e=>e[1]===i.value)[4]);$("crear").textContent=`Agregar mi perro · ${fmt(x.reduce((a,b)=>a+b,bases[$("base").value][4]))}`};
-const base=()=>{$("ings").innerHTML=bases[$("base").value][3].split(", ").map(x=>casilla(x,x,true)).join("");etiqueta()};
-$("base").onchange=base;$("extras").onchange=etiqueta;base();
-$("crear").onclick=()=>{const n=nombre();if(reg(n))mover(n,1);$("crear").textContent="¡Agregado! 🔥";setTimeout(etiqueta,900)};
 const P=C.pago;
 for(const id of ["datos","datos2"]){
  $(id).innerHTML=[["Banco",P.banco],["Teléfono",P.telefono],["Cédula",P.cedula]].map(([n,v])=>`<div class="l"><span>${n}: <b>${v}</b></span>${n==="Banco"?"":`<button class="b" type="button" style="width:auto;height:auto;border:0" data-v="${v.replace(/\D/g,"")}">Copiar</button>`}</div>`).join("");
