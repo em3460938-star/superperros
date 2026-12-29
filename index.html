@@ -1,0 +1,206 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Super Dogs | Perros calientes callejeros</title>
+<meta name="description" content="Menú, ubicación, horarios y pedidos por WhatsApp.">
+<link href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow:wght@400;600;800&display=swap" rel="stylesheet">
+<script>
+/* ========= EDITA SOLO AQUÍ. Todo es DEMO: reemplázalo ========= */
+const C = {
+ nombre:"Super Dogs",
+ logo:"", // ej: "logo.png"
+ frase:"El perro que frena el tráfico",
+ fotoHero:"", // ej: "hero.jpg"
+ whatsapp:"584244749687", // con código de país, solo números
+ moneda:"USD", zona:"America/Caracas",
+ lat:8.5958569, lng:-71.6321425, // ej: 43.000000, -79.000000
+ direccion:"Colinas de Buenos Aires 2, El Vigía, Estado Mérida",
+ indicaciones:"[Referencia: esquina, color del carrito, etc.]",
+ // 0=domingo ... 6=sábado. [] = cerrado. Puede pasar de medianoche.
+ // Pago móvil y tasa: bolívares por cada dólar
+ pago:{telefono:"0424-474-9687", cedula:"16.412.446", banco:"BBVA Provincial (0108)"},
+ tasaBs:1000,
+ // Ingredientes para "Crea tu perro": añade aquí los nuevos
+ ingredientes:["Salchicha","Ensalada","Papitas","Salsa de ajo","Salsa de tomate","Mayonesa","Mostaza","Salsa de tocineta"],
+ horario:[["18:00",""],[],[],[],[],["18:00",""],["18:00",""]], // cierre "" = sin hora fija
+ cierres:[], // ej: ["2027-01-01"]
+ aviso:"Abrimos viernes, sábado y domingo desde las 6 de la tarde.",
+ historia:"[Historia de demostración] Empezamos con un carrito, unos banquitos y una terquedad: que un perro de esquina puede ser el mejor de la ciudad. Cuenta aquí quién eres y por qué prendiste la plancha.",
+ instagram:"", tiktok:"",
+ galeria:[], // ej: ["foto1.jpg","foto2.jpg"]
+ resenas:[], // SOLO reales: {nombre:"",texto:""}
+ // categoría, nombre, descripción, ingredientes, precio, foto
+ menu:[
+ ["Perros calientes","Perro pequeño con queso blanco de año","Perro caliente pequeño","Salchicha, queso blanco de año, ensalada, papitas, salsa de ajo, salsa de tomate, mayonesa, mostaza y salsa de tocineta",1,""],
+ ["Perros calientes","Perro pequeño con queso amarillo","Perro caliente pequeño","Salchicha, queso amarillo, ensalada, papitas, salsa de ajo, salsa de tomate, mayonesa, mostaza y salsa de tocineta",1.5,""],
+ ["Perros calientes","Perro grande con queso blanco de año","Perro caliente grande","Salchicha, queso blanco de año, ensalada, papitas, salsa de ajo, salsa de tomate, mayonesa, mostaza y salsa de tocineta",2,""],
+ ["Perros calientes","Perro grande con queso amarillo","Perro caliente grande","Salchicha, queso amarillo, ensalada, papitas, salsa de ajo, salsa de tomate, mayonesa, mostaza y salsa de tocineta",2.5,""]
+ ]
+};
+</script>
+<style>
+:root{--n:#1a0f2e;--m:#ffc21c;--r:#ff3b2f;--t:#22d3c5;--c:#fff6e6}
+*{box-sizing:border-box;margin:0}html{scroll-behavior:smooth;scroll-padding-top:70px}
+body{background:var(--n);color:var(--c);font:17px/1.5 Barlow,sans-serif;padding-bottom:90px;overflow-x:hidden}
+h1,h2,.logo{font-family:Bungee,Impact,sans-serif;font-weight:400;line-height:1}
+h1{font-size:clamp(2.8rem,12vw,6rem)}h2{font-size:clamp(2rem,8vw,3.2rem);margin-bottom:18px;color:var(--m)}
+section{padding:56px 18px;max-width:1000px;margin:auto}
+a{color:var(--t)}img{max-width:100%}
+.b{display:inline-block;min-height:52px;padding:13px 22px;border:0;border-radius:99px;background:var(--m);color:var(--n);font:800 1rem Barlow,sans-serif;text-decoration:none;cursor:pointer;box-shadow:0 5px 0 var(--r);transition:transform .12s}
+.b:active{transform:translateY(5px);box-shadow:none}.b.o{background:var(--c)}
+:focus-visible{outline:3px solid var(--t);outline-offset:3px}
+header{position:sticky;top:0;z-index:5;background:var(--n);padding:calc(10px + env(safe-area-inset-top)) 18px 10px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.logo{font-size:1rem}.logo img{height:40px}
+#estado{font-weight:800;font-size:.85rem;padding:5px 12px;border-radius:9px;background:var(--r);color:#fff;white-space:nowrap}
+#estado.on{background:var(--t);color:var(--n)}
+.hero{min-height:86vh;text-align:center;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:18px}
+.dog{width:min(100%,430px);animation:in .9s cubic-bezier(.2,1.6,.4,1)}.dog img{border-radius:24px}
+@keyframes in{from{transform:translateX(-110vw) rotate(-25deg)}}
+.cta{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.baja{color:var(--c);animation:y 1.4s infinite}@keyframes y{50%{transform:translateY(8px)}}
+.cinta{background:var(--r);transform:rotate(-2deg) scale(1.03);overflow:hidden;white-space:nowrap;font:1.3rem Bungee,Impact;padding:10px}
+.cinta div{display:inline-block;animation:x 18s linear infinite}@keyframes x{to{transform:translateX(-50%)}}
+#cats{display:flex;gap:10px;overflow-x:auto;padding-bottom:12px}#cats button{flex:none;box-shadow:none;background:transparent;color:var(--c);border:2px solid var(--c)}
+#cats button[aria-pressed=true]{background:var(--m);border-color:var(--m);color:var(--n)}
+.grid{display:grid;gap:18px;grid-template-columns:repeat(auto-fill,minmax(270px,1fr))}
+.p{background:var(--c);color:var(--n);border-radius:26px 26px 26px 6px;overflow:hidden;transition:transform .2s}
+.p:hover{transform:rotate(-1deg) scale(1.02)}
+.f{height:180px;background:repeating-linear-gradient(45deg,var(--m) 0 18px,#ffb000 18px 36px);display:grid;place-items:center;font-size:5rem}
+.f img{width:100%;height:100%;object-fit:cover}
+.p div.t{padding:16px}.p h3{font:1.3rem Bungee,Impact}.pr{display:flex;justify-content:space-between;align-items:center;margin-top:12px;font:1.4rem Bungee,Impact}
+.caja{border:3px dashed var(--m);border-radius:20px;padding:20px;margin-bottom:16px}
+iframe{width:100%;height:320px;border:0;border-radius:20px;margin:16px 0}
+#fab{position:fixed;left:14px;right:14px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:6;max-width:500px;margin:auto}
+dialog{width:min(94vw,480px);border:0;border-radius:24px;padding:20px;background:var(--c);color:var(--n)}
+dialog::backdrop{background:#000b}
+.l{display:flex;gap:8px;align-items:center;margin:12px 0}.l span{flex:1}.l button{width:44px;height:44px;border-radius:50%;border:2px solid;background:none;font-size:1.3rem}
+input,textarea{width:100%;font:inherit;padding:12px;margin-bottom:10px;border-radius:12px;border:2px solid var(--n)}
+.gal{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.gal img{aspect-ratio:1;object-fit:cover;border-radius:12px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<header><span class="logo" id="logo"></span><span id="estado" role="status"></span></header>
+<main>
+<section class="hero">
+ <h1 id="frase"></h1>
+ <div class="dog" id="dog">
+ <svg viewBox="0 0 400 220" role="img" aria-label="Ilustración de perro caliente"><g transform="rotate(-8 200 110)"><rect x="40" y="75" width="320" height="110" rx="55" fill="#e89a3c"/><rect x="12" y="65" width="376" height="68" rx="34" fill="#c8372d"/><path d="M45 98q22-35 44 0t44 0t44 0t44 0t44 0t44 0t44 0" fill="none" stroke="#ffc21c" stroke-width="13" stroke-linecap="round"/><rect x="40" y="120" width="320" height="70" rx="35" fill="#f6b455"/></g></svg>
+ </div>
+ <div class="cta"><a class="b" href="#menu">VER MENÚ</a><a class="b" href="#crea">CREA TU PERRO</a><a class="b o" href="#llegar">CÓMO LLEGAR</a></div>
+ <a class="baja" href="#menu">Desliza, que hay hambre ↓</a>
+</section>
+<div class="cinta" aria-hidden="true"><div>PLANCHA PRENDIDA ★ SALSA SIN MIEDO ★ CÓMELO EN EL BANQUITO ★ PLANCHA PRENDIDA ★ SALSA SIN MIEDO ★ CÓMELO EN EL BANQUITO ★ </div></div>
+<section id="menu"><h2>El menú</h2><div id="cats"></div><div class="grid" id="lista"></div></section>
+<section id="crea"><h2>Crea tu perro caliente</h2><div class="caja">
+ <p><label for="base"><b>Tamaño y queso</b></label></p><select id="base" style="width:100%;font:inherit;padding:12px;border-radius:12px;margin:8px 0 14px"></select>
+ <p><b>Desmarca lo que no quieras</b></p><div id="ings"></div>
+ <button class="b" type="button" id="crear" style="margin-top:14px"></button></div></section>
+<section id="pago"><h2>Pago móvil</h2><div class="caja" id="datos"></div><p id="tasa"></p></section>
+<section id="llegar"><h2>Cáenos</h2>
+ <p id="dir"></p><p id="ind"></p><div id="mapa"></div><div class="cta" id="rutas"></div>
+ <div class="caja" style="margin-top:24px"><b id="estado2"></b><p id="aviso"></p><ul id="horas"></ul></div>
+</section>
+<section><h2>De la esquina</h2><p id="historia"></p></section>
+<section><h2>Síguenos</h2><div class="gal" id="gal"></div><div class="cta" id="redes"></div></section>
+<section><h2>La gente habla</h2><div id="res"></div></section>
+</main>
+<button class="b" id="fab" hidden></button>
+<dialog id="d" aria-label="Tu pedido">
+ <h2 style="color:var(--n)">Tu pedido</h2><div id="items"></div>
+ <input id="nom" placeholder="Tu nombre" aria-label="Tu nombre"><p><label><input type="checkbox" id="dom" style="width:auto"> Quiero delivery (el costo se confirma por WhatsApp)</label></p>
+ <div id="envio" hidden><input id="donde" placeholder="Escribe tu dirección y un punto de referencia" aria-label="Dirección y punto de referencia"></div>
+ <textarea id="nota" placeholder="Notas (sin cebolla, etc.)" aria-label="Notas"></textarea>
+ <div class="caja" id="datos2" style="border-color:var(--n)"></div><input id="ref" inputmode="numeric" placeholder="Referencia del pago (si ya pagaste)" aria-label="Referencia del pago">
+ <p><small>Espera nuestra respuesta antes de pagar. El pedido y el pago se confirman por WhatsApp.</small></p>
+ <div class="cta"><button class="b" id="env">Enviar por WhatsApp</button><button class="b o" onclick="d.close()">Cerrar</button></div>
+</dialog>
+<script>
+const $=id=>document.getElementById(id), fmt=n=>new Intl.NumberFormat("es-US",{style:"currency",currency:C.moneda}).format(n);
+const bs=n=>"Bs "+new Intl.NumberFormat("es-VE").format(Math.round(n*C.tasaBs*100)/100);
+const img=(s,a)=>`<img src="${s}" alt="${a}" loading="lazy">`;
+let car={};try{car=JSON.parse(localStorage.car||"{}")}catch(e){}
+// un perro personalizado cuesta lo mismo que su base
+function reg(n){if(C.menu.some(p=>p[1]===n))return true;const b=C.menu.find(p=>p[1]===n.split(" (sin ")[0]);if(b)C.menu.push(["_",n,"","",b[4],""]);return !!b}
+for(const k in car)if(!reg(k))delete car[k];
+
+$("logo").innerHTML=C.logo?img(C.logo,C.nombre):"🌭 "+C.nombre;
+$("frase").textContent=C.frase;
+if(C.fotoHero)$("dog").innerHTML=img(C.fotoHero,"Nuestro perro caliente");
+$("dir").textContent=C.direccion;$("ind").textContent=C.indicaciones;$("historia").textContent=C.historia;$("aviso").textContent=C.aviso;
+
+const cats=["Todo",...new Set(C.menu.map(p=>p[0]).filter(c=>c!=="_"))];
+function menu(cat){
+ $("cats").innerHTML=cats.map(c=>`<button class="b" aria-pressed="${c===cat}">${c}</button>`).join("");
+ [...$("cats").children].forEach((b,i)=>b.onclick=()=>menu(cats[i]));
+ $("lista").innerHTML=C.menu.map((p,i)=>{const[c,n,de,ing,pr,f]=p;if(c==="_"||(cat!=="Todo"&&c!==cat))return"";
+  return`<article class="p"><div class="f">${f?img(f,n):c==="Bebidas"?"🥤":c==="Adicionales"?"🧀":"🌭"}</div><div class="t"><h3>${n}</h3><p>${de}</p><small><b>Lleva:</b> ${ing}</small><div class="pr"><span>${fmt(pr)}<br><small>${bs(pr)}</small></span><button class="b" data-i="${i}">Pedir</button></div></div></article>`}).join("");
+}
+$("lista").onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;mover(C.menu[i][1],1);e.target.textContent="¡Va! 🔥";setTimeout(()=>e.target.textContent="Pedir",700)};
+function total(){return C.menu.reduce((s,p)=>s+(car[p[1]]||0)*p[4],0)}
+function mover(n,v){car[n]=(car[n]||0)+v;if(car[n]<1)delete car[n];try{localStorage.car=JSON.stringify(car)}catch(e){}pintar()}
+function pintar(){
+ const q=Object.values(car).reduce((a,b)=>a+b,0);$("fab").hidden=!q;$("fab").textContent=`Ver pedido (${q}) · ${fmt(total())}`;
+ const k=Object.keys(car);
+ $("items").innerHTML=k.map(n=>`<div class="l"><span>${n}</span><button aria-label="Quitar uno">−</button><b>${car[n]}</b><button aria-label="Agregar uno">+</button></div>`).join("")+`<h3>Total: ${fmt(total())} = ${bs(total())}</h3><br>`;
+ [...$("items").querySelectorAll(".l")].forEach((l,i)=>{const b=l.querySelectorAll("button");b[0].onclick=()=>mover(k[i],-1);b[1].onclick=()=>mover(k[i],1)});
+}
+$("fab").onclick=()=>$("d").showModal();
+$("dom").onchange=()=>$("envio").hidden=!$("dom").checked;
+$("env").onclick=()=>{
+ if(!Object.keys(car).length)return alert("Tu pedido está vacío.");
+ const dom=$("dom").checked;
+ if(dom&&!$("donde").value.trim())return alert("Escribe tu dirección para el delivery.");
+ if(!C.whatsapp)return alert("Falta configurar el número de WhatsApp.");
+ const t=`Hola ${C.nombre}, quiero pedir:\n`+C.menu.filter(p=>car[p[1]]).map(p=>`• ${car[p[1]]} x ${p[1]} = ${fmt(car[p[1]]*p[4])}`).join("\n")+`\nTotal: ${fmt(total())} (${bs(total())})\nReferencia de pago: ${$("ref").value}\nNombre: ${$("nom").value}\nNotas: ${$("nota").value}`+(dom?`\nDELIVERY (costo por confirmar)\nDirección: ${$("donde").value}`:"\nRetiro en el carrito");
+ location.href=`https://wa.me/${C.whatsapp}?text=${encodeURIComponent(t)}`;
+};
+
+const bases=C.menu.filter(p=>p[0]==="Perros calientes");
+$("base").innerHTML=bases.map((p,i)=>`<option value="${i}">${p[1]} (${fmt(p[4])})</option>`).join("");
+$("ings").innerHTML=C.ingredientes.map(x=>`<label style="display:block;padding:9px 0"><input type="checkbox" checked value="${x}" style="width:22px;height:22px;margin:0 10px 0 0;vertical-align:middle">${x}</label>`).join("");
+const etiqueta=()=>$("crear").textContent=`Agregar mi perro · ${fmt(bases[$("base").value][4])}`;
+$("base").onchange=etiqueta;etiqueta();
+$("crear").onclick=()=>{
+ const sin=[...$("ings").querySelectorAll("input:not(:checked)")].map(i=>i.value.toLowerCase());
+ const n=bases[$("base").value][1]+(sin.length?` (sin ${sin.join(", ")})`:"");
+ reg(n);mover(n,1);$("crear").textContent="¡Agregado! 🔥";setTimeout(etiqueta,900);
+};
+const P=C.pago;
+for(const id of ["datos","datos2"]){
+ $(id).innerHTML=[["Banco",P.banco],["Teléfono",P.telefono],["Cédula",P.cedula]].map(([n,v])=>`<div class="l"><span>${n}: <b>${v}</b></span>${n==="Banco"?"":`<button class="b" type="button" style="width:auto;height:auto;border:0" data-v="${v.replace(/\D/g,"")}">Copiar</button>`}</div>`).join("");
+ $(id).onclick=e=>{const b=e.target,v=b.dataset.v;if(!v)return;navigator.clipboard.writeText(v).then(()=>b.textContent="Copiado",()=>b.textContent="Cópialo a mano")};
+}
+$("tasa").textContent=`Monto en bolívares: $1 = ${bs(1)}. Envía el total de tu pedido.`;
+function estado(){
+ const o={};new Intl.DateTimeFormat("en-CA",{timeZone:C.zona,year:"numeric",month:"2-digit",day:"2-digit",hour:"2-digit",minute:"2-digit",hourCycle:"h23"}).formatToParts(new Date()).forEach(x=>o[x.type]=x.value);
+ const hoy=`${o.year}-${o.month}-${o.day}`,d=new Date(hoy+"T12:00Z"),dia=d.getUTCDay(),h=o.hour+":"+o.minute;
+ const ayer=new Date(d-864e5).toISOString().slice(0,10);
+ const[a,b]=C.horario[dia],[x,y]=C.horario[(dia+6)%7];
+ // un turno pasado de medianoche pertenece al día en que empezó
+ const abierto=(!C.cierres.includes(hoy)&&a&&h>=a&&(b<a||h<b))||(!C.cierres.includes(ayer)&&x&&y<x&&h<y);
+ $("estado").textContent=$("estado2").textContent=abierto?"Abierto ahora":"Cerrado";
+ $("estado").className=abierto?"on":"";
+}
+$("horas").innerHTML="Domingo Lunes Martes Miércoles Jueves Viernes Sábado".split(" ").map((n,i)=>`<li>${n}: ${C.horario[i].length?(C.horario[i][1]?C.horario[i].join(" a "):"desde las "+C.horario[i][0]):"cerrado"}</li>`).join("");
+estado();setInterval(estado,30000);
+
+if(C.lat!==null&&C.lng!==null){
+ const p=C.lat+","+C.lng;
+ $("mapa").innerHTML=`<iframe title="Mapa" loading="lazy" src="https://maps.google.com/maps?q=${p}&z=17&output=embed"></iframe><p>GPS: ${p}</p>`;
+ $("rutas").innerHTML=`<a class="b" href="https://www.google.com/maps/dir/?api=1&destination=${p}">CÓMO LLEGAR</a><a class="b o" href="https://www.google.com/maps/search/?api=1&query=${p}">Abrir en el teléfono</a>`;
+}else{
+ // sin coordenadas: muestra la zona según la dirección
+ const q=encodeURIComponent(C.direccion+", Venezuela");
+ $("mapa").innerHTML=`<iframe title="Mapa de la zona" loading="lazy" src="https://maps.google.com/maps?q=${q}&z=15&output=embed"></iframe><p>Ubicación aproximada del sector.</p>`;
+ $("rutas").innerHTML=`<a class="b" href="https://www.google.com/maps/dir/?api=1&destination=${q}">CÓMO LLEGAR</a>`;
+}
+$("redes").innerHTML=[["Instagram",C.instagram],["TikTok",C.tiktok],["WhatsApp",C.whatsapp&&"https://wa.me/"+C.whatsapp]].map(([n,u])=>u?`<a class="b" href="${u}" rel="noopener">${n}</a>`:`<span class="caja">${n}: por configurar</span>`).join("");
+$("gal").innerHTML=C.galeria.map(f=>img(f,"Foto del carrito")).join("");
+$("res").innerHTML=C.resenas.length?C.resenas.map(r=>`<blockquote class="caja">“${r.texto}”<br><b>${r.nombre}</b></blockquote>`).join(""):`<div class="caja">¿Ya probaste? Pronto publicaremos opiniones reales. Déjanos la tuya en el carrito.</div>`;
+menu("Todo");pintar();
+</script>
+</body>
+</html>
