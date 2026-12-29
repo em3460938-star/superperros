@@ -8,6 +8,19 @@
 <link href="https://fonts.googleapis.com/css2?family=Bungee&family=Barlow:wght@400;600;800&display=swap" rel="stylesheet">
 <script>
 /* ========= EDITA SOLO AQUÍ. Todo es DEMO: reemplázalo ========= */
+// ===== TUS PRECIOS en dólares. Cambia solo el número. null = "por confirmar" =====
+const PRECIOS = {
+ pequeno: 1,
+ grande: 2,
+ especial: null,
+ superEspecial: null,
+ tocineta: null,
+ maiz: null,
+ quesoAmarillo: 0.5,
+ carne: null
+};
+const NORMAL=["Salchicha","Queso blanco de año","Ensalada","Papitas","Salsa de ajo","Salsa de tomate","Mayonesa","Mostaza","Salsa de tocineta"];
+const ESPECIAL=[...NORMAL,"Tocineta","Queso extra"];
 const C = {
  nombre:"Super Dogs",
  logo:"", // ej: "logo.png"
@@ -22,8 +35,6 @@ const C = {
  // Pago móvil y tasa: bolívares por cada dólar
  pago:{telefono:"0424-474-9687", cedula:"16.412.446", banco:"BBVA Provincial (0108)"},
  tasaBs:1000,
- // Ingredientes para "Crea tu perro": añade aquí los nuevos
- ingredientes:["Salchicha","Ensalada","Papitas","Salsa de ajo","Salsa de tomate","Mayonesa","Mostaza","Salsa de tocineta"],
  horario:[["18:00",""],[],[],[],[],["18:00",""],["18:00",""]], // cierre "" = sin hora fija
  cierres:[], // ej: ["2027-01-01"]
  aviso:"Abrimos viernes, sábado y domingo desde las 6 de la tarde.",
@@ -33,10 +44,14 @@ const C = {
  resenas:[], // SOLO reales: {nombre:"",texto:""}
  // categoría, nombre, descripción, ingredientes, precio, foto
  menu:[
- ["Perros calientes","Perro pequeño con queso blanco de año","Perro caliente pequeño","Salchicha, queso blanco de año, ensalada, papitas, salsa de ajo, salsa de tomate, mayonesa, mostaza y salsa de tocineta",1,""],
- ["Perros calientes","Perro pequeño con queso amarillo","Perro caliente pequeño","Salchicha, queso amarillo, ensalada, papitas, salsa de ajo, salsa de tomate, mayonesa, mostaza y salsa de tocineta",1.5,""],
- ["Perros calientes","Perro grande con queso blanco de año","Perro caliente grande","Salchicha, queso blanco de año, ensalada, papitas, salsa de ajo, salsa de tomate, mayonesa, mostaza y salsa de tocineta",2,""],
- ["Perros calientes","Perro grande con queso amarillo","Perro caliente grande","Salchicha, queso amarillo, ensalada, papitas, salsa de ajo, salsa de tomate, mayonesa, mostaza y salsa de tocineta",2.5,""]
+ ["Perros calientes","Perro normal pequeño","El clásico de Super Dogs",NORMAL.join(", "),PRECIOS.pequeno,""],
+ ["Perros calientes","Perro normal grande","El clásico, en grande",NORMAL.join(", "),PRECIOS.grande,""],
+ ["Perros calientes","Perro especial","Todo lo del normal, más tocineta y queso",ESPECIAL.join(", "),PRECIOS.especial,""],
+ ["Perros calientes","Perro super especial","El especial, más carne",[...ESPECIAL,"Carne"].join(", "),PRECIOS.superEspecial,""],
+ ["Adicionales","Tocineta","Para agregarle a tu perro","Tocineta",PRECIOS.tocineta,""],
+ ["Adicionales","Maíz","Para agregarle a tu perro","Maíz",PRECIOS.maiz,""],
+ ["Adicionales","Queso amarillo","Para agregarle a tu perro","Queso amarillo",PRECIOS.quesoAmarillo,""],
+ ["Adicionales","Carne","Para agregarle a tu perro","Carne",PRECIOS.carne,""]
  ]
 };
 </script>
@@ -95,8 +110,8 @@ input,textarea{width:100%;font:inherit;padding:12px;margin-bottom:10px;border-ra
 <div class="cinta" aria-hidden="true"><div>PLANCHA PRENDIDA ★ SALSA SIN MIEDO ★ CÓMELO EN EL BANQUITO ★ PLANCHA PRENDIDA ★ SALSA SIN MIEDO ★ CÓMELO EN EL BANQUITO ★ </div></div>
 <section id="menu"><h2>El menú</h2><div id="cats"></div><div class="grid" id="lista"></div></section>
 <section id="crea"><h2>Crea tu perro caliente</h2><div class="caja">
- <p><label for="base"><b>Tamaño y queso</b></label></p><select id="base" style="width:100%;font:inherit;padding:12px;border-radius:12px;margin:8px 0 14px"></select>
- <p><b>Desmarca lo que no quieras</b></p><div id="ings"></div>
+ <p><label for="base"><b>Elige tu perro</b></label></p><select id="base" style="width:100%;font:inherit;padding:12px;border-radius:12px;margin:8px 0 14px"></select>
+ <p><b>Desmarca lo que no quieras</b></p><div id="ings"></div><p><b>Adicionales</b></p><div id="extras"></div>
  <button class="b" type="button" id="crear" style="margin-top:14px"></button></div></section>
 <section id="pago"><h2>Pago móvil</h2><div class="caja" id="datos"></div><p id="tasa"></p></section>
 <section id="llegar"><h2>Cáenos</h2>
@@ -111,7 +126,7 @@ input,textarea{width:100%;font:inherit;padding:12px;margin-bottom:10px;border-ra
 <dialog id="d" aria-label="Tu pedido">
  <h2 style="color:var(--n)">Tu pedido</h2><div id="items"></div>
  <input id="nom" placeholder="Tu nombre" aria-label="Tu nombre"><p><label><input type="checkbox" id="dom" style="width:auto"> Quiero delivery (el costo se confirma por WhatsApp)</label></p>
- <div id="envio" hidden><input id="donde" placeholder="Escribe tu dirección y un punto de referencia" aria-label="Dirección y punto de referencia"></div>
+ <div id="envio" hidden><button class="b o" type="button" id="gps">📍 Enviar pedido con mi ubicación</button><p id="gpsok" role="status" style="margin:8px 0"></p></div>
  <textarea id="nota" placeholder="Notas (sin cebolla, etc.)" aria-label="Notas"></textarea>
  <div class="caja" id="datos2" style="border-color:var(--n)"></div><input id="ref" inputmode="numeric" placeholder="Referencia del pago (si ya pagaste)" aria-label="Referencia del pago">
  <p><small>Espera nuestra respuesta antes de pagar. El pedido y el pago se confirman por WhatsApp.</small></p>
@@ -123,7 +138,11 @@ const bs=n=>"Bs "+new Intl.NumberFormat("es-VE").format(Math.round(n*C.tasaBs*10
 const img=(s,a)=>`<img src="${s}" alt="${a}" loading="lazy">`;
 let car={};try{car=JSON.parse(localStorage.car||"{}")}catch(e){}
 // un perro personalizado cuesta lo mismo que su base
-function reg(n){if(C.menu.some(p=>p[1]===n))return true;const b=C.menu.find(p=>p[1]===n.split(" (sin ")[0]);if(b)C.menu.push(["_",n,"","",b[4],""]);return !!b}
+function reg(n){
+ if(C.menu.some(p=>p[1]===n&&p[4]!==null))return true;
+ const m=n.match(/^(.*?)(?: \+ (.*?))?(?: \(sin .*\))?$/),b=C.menu.find(p=>p[1]===m[1]),x=(m[2]?m[2].split(", "):[]).map(e=>C.menu.find(p=>p[0]==="Adicionales"&&p[1]===e));
+ if(!b||b[4]===null||x.some(e=>!e||e[4]===null))return false;
+ C.menu.push(["_",n,"","",x.reduce((t,e)=>t+e[4],b[4]),""]);return true}
 for(const k in car)if(!reg(k))delete car[k];
 
 $("logo").innerHTML=C.logo?img(C.logo,C.nombre):"🌭 "+C.nombre;
@@ -136,7 +155,7 @@ function menu(cat){
  $("cats").innerHTML=cats.map(c=>`<button class="b" aria-pressed="${c===cat}">${c}</button>`).join("");
  [...$("cats").children].forEach((b,i)=>b.onclick=()=>menu(cats[i]));
  $("lista").innerHTML=C.menu.map((p,i)=>{const[c,n,de,ing,pr,f]=p;if(c==="_"||(cat!=="Todo"&&c!==cat))return"";
-  return`<article class="p"><div class="f">${f?img(f,n):c==="Bebidas"?"🥤":c==="Adicionales"?"🧀":"🌭"}</div><div class="t"><h3>${n}</h3><p>${de}</p><small><b>Lleva:</b> ${ing}</small><div class="pr"><span>${fmt(pr)}<br><small>${bs(pr)}</small></span><button class="b" data-i="${i}">Pedir</button></div></div></article>`}).join("");
+  return`<article class="p"><div class="f">${f?img(f,n):c==="Bebidas"?"🥤":c==="Adicionales"?"🧀":"🌭"}</div><div class="t"><h3>${n}</h3><p>${de}</p><small><b>Lleva:</b> ${ing}</small><div class="pr">${pr===null?"<small>Precio por confirmar</small>":`<span>${fmt(pr)}<br><small>${bs(pr)}</small></span><button class="b" data-i="${i}">Pedir</button>`}</div></div></article>`}).join("");
 }
 $("lista").onclick=e=>{const i=e.target.dataset.i;if(i===undefined)return;mover(C.menu[i][1],1);e.target.textContent="¡Va! 🔥";setTimeout(()=>e.target.textContent="Pedir",700)};
 function total(){return C.menu.reduce((s,p)=>s+(car[p[1]]||0)*p[4],0)}
@@ -149,25 +168,37 @@ function pintar(){
 }
 $("fab").onclick=()=>$("d").showModal();
 $("dom").onchange=()=>$("envio").hidden=!$("dom").checked;
+let ubi="";
+$("gps").onclick=()=>{
+ const m=t=>$("gpsok").textContent=t, falla=e=>{
+  const motivo=location.protocol!=="https:"?"la página no está abierta desde un enlace https":!e?"este navegador no permite ubicación":e.code===1?"el permiso está bloqueado":e.code===3?"se agotó el tiempo":"el GPS no está disponible";
+  m(`No se pudo: ${motivo}. Envía el pedido y comparte tu ubicación en el chat (📎 o + → Ubicación).`);
+ };
+ if(!navigator.geolocation)return falla();
+ m("Buscando tu ubicación…");
+ navigator.geolocation.getCurrentPosition(p=>{ubi=`https://www.google.com/maps?q=${p.coords.latitude},${p.coords.longitude}`;m("Ubicación lista ✔");$("env").onclick()},falla,{enableHighAccuracy:true,timeout:10000});
+};
 $("env").onclick=()=>{
  if(!Object.keys(car).length)return alert("Tu pedido está vacío.");
  const dom=$("dom").checked;
- if(dom&&!$("donde").value.trim())return alert("Escribe tu dirección para el delivery.");
  if(!C.whatsapp)return alert("Falta configurar el número de WhatsApp.");
- const t=`Hola ${C.nombre}, quiero pedir:\n`+C.menu.filter(p=>car[p[1]]).map(p=>`• ${car[p[1]]} x ${p[1]} = ${fmt(car[p[1]]*p[4])}`).join("\n")+`\nTotal: ${fmt(total())} (${bs(total())})\nReferencia de pago: ${$("ref").value}\nNombre: ${$("nom").value}\nNotas: ${$("nota").value}`+(dom?`\nDELIVERY (costo por confirmar)\nDirección: ${$("donde").value}`:"\nRetiro en el carrito");
+ const t=`Hola ${C.nombre}, quiero pedir:\n`+C.menu.filter(p=>car[p[1]]).map(p=>`• ${car[p[1]]} x ${p[1]} = ${fmt(car[p[1]]*p[4])}`).join("\n")+`\nTotal: ${fmt(total())} (${bs(total())})\nReferencia de pago: ${$("ref").value}\nNombre: ${$("nom").value}\nNotas: ${$("nota").value}`+(dom?`\nDELIVERY (costo por confirmar)\n${ubi?"Ubicación: "+ubi:"Te envío mi ubicación aquí mismo (📎 → Ubicación)."}`:"\nRetiro en el carrito");
  location.href=`https://wa.me/${C.whatsapp}?text=${encodeURIComponent(t)}`;
 };
 
-const bases=C.menu.filter(p=>p[0]==="Perros calientes");
+const bases=C.menu.filter(p=>p[0]==="Perros calientes"&&p[4]!==null);
+const extras=C.menu.filter(p=>p[0]==="Adicionales");
+const casilla=(v,t,on,off)=>`<label style="display:block;padding:9px 0"><input type="checkbox" value="${v}" ${on?"checked":""} ${off?"disabled":""} style="width:22px;height:22px;margin:0 10px 0 0;vertical-align:middle">${t}</label>`;
 $("base").innerHTML=bases.map((p,i)=>`<option value="${i}">${p[1]} (${fmt(p[4])})</option>`).join("");
-$("ings").innerHTML=C.ingredientes.map(x=>`<label style="display:block;padding:9px 0"><input type="checkbox" checked value="${x}" style="width:22px;height:22px;margin:0 10px 0 0;vertical-align:middle">${x}</label>`).join("");
-const etiqueta=()=>$("crear").textContent=`Agregar mi perro · ${fmt(bases[$("base").value][4])}`;
-$("base").onchange=etiqueta;etiqueta();
-$("crear").onclick=()=>{
- const sin=[...$("ings").querySelectorAll("input:not(:checked)")].map(i=>i.value.toLowerCase());
- const n=bases[$("base").value][1]+(sin.length?` (sin ${sin.join(", ")})`:"");
- reg(n);mover(n,1);$("crear").textContent="¡Agregado! 🔥";setTimeout(etiqueta,900);
+$("extras").innerHTML=extras.map(e=>casilla(e[1],e[1]+(e[4]===null?" (precio por confirmar)":" +"+fmt(e[4])),false,e[4]===null)).join("");
+const nombre=()=>{
+ const x=[...$("extras").querySelectorAll("input:checked")].map(i=>i.value),sin=[...$("ings").querySelectorAll("input:not(:checked)")].map(i=>i.value.toLowerCase());
+ return bases[$("base").value][1]+(x.length?" + "+x.join(", "):"")+(sin.length?` (sin ${sin.join(", ")})`:"");
 };
+const etiqueta=()=>{const x=[...$("extras").querySelectorAll("input:checked")].map(i=>extras.find(e=>e[1]===i.value)[4]);$("crear").textContent=`Agregar mi perro · ${fmt(x.reduce((a,b)=>a+b,bases[$("base").value][4]))}`};
+const base=()=>{$("ings").innerHTML=bases[$("base").value][3].split(", ").map(x=>casilla(x,x,true)).join("");etiqueta()};
+$("base").onchange=base;$("extras").onchange=etiqueta;base();
+$("crear").onclick=()=>{const n=nombre();if(reg(n))mover(n,1);$("crear").textContent="¡Agregado! 🔥";setTimeout(etiqueta,900)};
 const P=C.pago;
 for(const id of ["datos","datos2"]){
  $(id).innerHTML=[["Banco",P.banco],["Teléfono",P.telefono],["Cédula",P.cedula]].map(([n,v])=>`<div class="l"><span>${n}: <b>${v}</b></span>${n==="Banco"?"":`<button class="b" type="button" style="width:auto;height:auto;border:0" data-v="${v.replace(/\D/g,"")}">Copiar</button>`}</div>`).join("");
